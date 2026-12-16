@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Details - Streamora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="main-area details-shell">
+
+        <header class="topbar">
+            <a href="index.html" class="sidebar-logo" style="margin-bottom:0; text-decoration:none; color:white;">
+                <span class="logo-icon">S</span>
+                <span>Stream<span>ora</span></span>
+            </a>
+
+            <div class="topbar-actions">
+                <a href="my-list.html" class="view-all">My List</a>
+                <a href="history.html" class="view-all">Watch History</a>
+                <a href="index.html" class="view-all">← Back to Home</a>
+            </div>
+        </header>
+
+        <main class="details-page" id="detailsMain">
+            <div class="details-poster">
+                <div class="details-poster-image" id="detailsPosterBox">
+                    <span id="detailsPosterFallback">Loading...</span>
+                </div>
+            </div>
+
+            <div class="details-info">
+                <span class="trending-badge hidden" id="detailsBadge">🔥 Trending</span>
+
+                <h1 id="detailsTitle">Loading...</h1>
+
+                <div class="details-meta" id="detailsMeta"></div>
+
+                <div class="rating" id="detailsRating"></div>
+
+                <p class="details-description" id="detailsDescription">
+                    Fetching title details from Streamora database...
+                </p>
+
+                <p id="detailsGenreRow"><strong>Genre:</strong> <span id="detailsGenre">—</span></p>
+                <p id="detailsLanguageRow"><strong>Language:</strong> <span id="detailsLanguage">—</span></p>
+                <p id="detailsCastRow" class="hidden"><strong>Cast:</strong> <span id="detailsCast"></span></p>
+                <p id="detailsMoodsRow" class="hidden"><strong>Moods:</strong> <span id="detailsMoods"></span></p>
+
+                <div class="hero-buttons">
+                    <button class="watch-btn" id="detailsWatchBtn" type="button">
+                        ▶ Watch Now
+                    </button>
+
+                    <button class="list-btn" id="myListButton" type="button">
+                        ＋ My List
+                    </button>
+
+                    <button class="list-btn" id="watchTrailerBtn" type="button">
+                        🎬 Watch Trailer
+                    </button>
+                </div>
+
+                <p id="detailsStatusMessage" class="section-status" style="margin-top: 16px;"></p>
+
+                <!-- OFFICIAL TRAILER SECTION -->
+                <section id="trailerSection" class="trailer-section hidden" aria-live="polite">
+                    <div class="trailer-header">
+                        <h3>🎬 Official Trailer</h3>
+                        <button type="button" id="closeTrailerBtn" class="btn-close-trailer">✕ Close</button>
+                    </div>
+                    <div id="trailerPlayerContainer" class="trailer-player-box"></div>
+                    <p id="trailerNotice" class="section-status"></p>
+                </section>
+            </div>
+        </main>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>

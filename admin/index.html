@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Movie Management - StreamOra</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+    <header class="admin-topbar">
+        <div class="brand">
+            <span class="logo-icon">S</span>
+            <span>Stream<span>Ora</span> <small class="badge">Admin</small></span>
+        </div>
+
+        <div class="topbar-links">
+            <a id="homeLink" href="../Frontend/index.html" class="btn-secondary">← Back to Streamora</a>
+            <span id="adminUserBadge" class="user-badge hidden"></span>
+            <button id="adminLogoutBtn" class="btn-secondary hidden" type="button">Logout</button>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <!-- ADMIN LOGIN GATE -->
+        <section id="adminAuthGate" class="card auth-gate hidden">
+            <h1>Admin Sign In</h1>
+            <p class="muted">Sign in with an administrator account to manage Streamora movies and web series.</p>
+
+            <form id="adminLoginForm" class="auth-form">
+                <div class="field">
+                    <label for="adminEmail">Email</label>
+                    <input type="email" id="adminEmail" placeholder="Enter admin email" required>
+                </div>
+                <div class="field">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-primary">Sign In to Admin</button>
+            </form>
+
+            <p id="adminAuthMessage" class="status-msg"></p>
+            <p class="hint-text">
+                Need to grant admin access to an existing user? Run:
+                <code>node Backend/scripts/make-admin.js your-email@example.com</code>
+            </p>
+        </section>
+
+        <!-- ADMIN WORKSPACE -->
+        <div id="adminWorkspace" class="admin-grid hidden">
+            <!-- FORM PANEL -->
+            <section class="card form-panel">
+                <div class="panel-header">
+                    <h2 id="formHeading">Add New Movie / Series</h2>
+                    <button id="cancelEditBtn" class="btn-secondary hidden" type="button">Cancel Edit</button>
+                </div>
+
+                <form id="movieForm" class="movie-form" novalidate>
+                    <input type="hidden" id="editingMovieId">
+
+                    <div class="form-row two-col">
+                        <div class="field">
+                            <label for="movieTitle">Title *</label>
+                            <input type="text" id="movieTitle" placeholder="e.g. Big Buck Bunny" required>
+                        </div>
+                        <div class="field">
+                            <label for="movieType">Type *</label>
+                            <select id="movieType" required>
+                                <option value="movie">Movie</option>
+                                <option value="series">Web Series</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row three-col">
+                        <div class="field">
+                            <label for="movieGenre">Genre *</label>
+                            <input type="text" id="movieGenre" placeholder="e.g. Action, Sci-Fi" required>
+                        </div>
+                        <div class="field">
+                            <label for="movieLanguage">Language *</label>
+                            <input type="text" id="movieLanguage" value="English" placeholder="e.g. English" required>
+                        </div>
+                        <div class="field">
+                            <label for="movieYear">Release Year *</label>
+                            <input type="number" id="movieYear" min="1888" max="2100" placeholder="2024" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row three-col">
+                        <div class="field">
+                            <label for="movieRating">Rating (0 - 10)</label>
+                            <input type="number" id="movieRating" min="0" max="10" step="0.1" placeholder="8.5">
+                        </div>
+                        <div class="field">
+                            <label for="movieQuality">Quality</label>
+                            <select id="movieQuality">
+                                <option value="HD">HD</option>
+                                <option value="Full HD">Full HD</option>
+                                <option value="4K">4K</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="movieDuration">Duration / Seasons</label>
+                            <input type="text" id="movieDuration" placeholder="e.g. 2h 15m or 2 Seasons">
+                        </div>
+                    </div>
+
+                    <div class="form-row two-col">
+                        <div class="field">
+                            <label for="movieAgeRating">Age Rating</label>
+                            <input type="text" id="movieAgeRating" placeholder="e.g. 13+ or 16+">
+                        </div>
+                        <div class="field">
+                            <label for="movieCast">Cast</label>
+                            <input type="text" id="movieCast" placeholder="Comma-separated actors">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="moviePoster">Poster Image URL</label>
+                        <input type="url" id="moviePoster" placeholder="https://...">
+                        <div id="posterPreviewBox" class="poster-preview hidden">
+                            <img id="posterPreviewImg" alt="Poster preview">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="movieVideoUrl">YouTube Movie / Series URL or Video ID</label>
+                        <input type="text" id="movieVideoUrl" placeholder="https://www.youtube.com/watch?v=... or 11-char ID">
+                        <small id="videoIdHint" class="field-hint"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="movieTrailerUrl">Official YouTube Trailer URL or Video ID</label>
+                        <input type="text" id="movieTrailerUrl" placeholder="https://www.youtube.com/watch?v=... or 11-char ID">
+                        <small id="trailerIdHint" class="field-hint"></small>
+                    </div>
+
+                    <div class="field">
+                        <label>Mood Tags</label>
+                        <div class="checkbox-group" id="moodCheckboxes">
+                            <label class="chip"><input type="checkbox" value="feel-good"> Feel Good</label>
+                            <label class="chip"><input type="checkbox" value="relaxing"> Relaxing</label>
+                            <label class="chip"><input type="checkbox" value="funny"> Something Funny</label>
+                            <label class="chip"><input type="checkbox" value="motivational"> Motivational</label>
+                            <label class="chip"><input type="checkbox" value="emotional"> Emotional</label>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Visibility & Placement</label>
+                        <div class="checkbox-group">
+                            <label class="chip"><input type="checkbox" id="movieActive" checked> Active</label>
+                            <label class="chip"><input type="checkbox" id="movieFeatured"> Hero / Featured</label>
+                            <label class="chip"><input type="checkbox" id="movieTrending"> Trending</label>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="movieDescription">Description</label>
+                        <textarea id="movieDescription" rows="3" placeholder="Enter synopsis..."></textarea>
+                    </div>
+
+                    <button type="submit" id="submitMovieBtn" class="btn-primary">Add Movie</button>
+                    <p id="formMessage" class="status-msg"></p>
+                </form>
+            </section>
+
+            <!-- CATALOG TABLE PANEL -->
+            <section class="card list-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Catalog (<span id="catalogCount">0</span>)</h2>
+                        <p class="muted">Manage active, inactive, featured, and trending records</p>
+                    </div>
+                    <input type="text" id="adminSearchInput" class="search-input" placeholder="Search catalog...">
+                </div>
+
+                <p id="catalogMessage" class="status-msg"></p>
+                <div id="catalogList" class="catalog-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

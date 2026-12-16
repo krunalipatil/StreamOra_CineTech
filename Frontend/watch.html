@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch - Streamora</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .watch-header {
+            height: 70px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #070b1c;
+            border-bottom: 1px solid #182044;
+        }
+
+        .watch-nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .watch-main {
+            max-width: 1120px;
+            margin: 30px auto;
+            padding: 0 20px 50px;
+        }
+
+        .video-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border: 1px solid #283257;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .video-box iframe,
+        .video-box video,
+        #youtubePlayerHost {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+            background: #000;
+        }
+
+        .player-fallback-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px;
+            background: radial-gradient(circle at 50% 35%, rgba(112, 66, 255, 0.2), #070b1c 75%);
+            z-index: 5;
+        }
+
+        .player-fallback-overlay h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .player-fallback-overlay p {
+            color: #aeb5d0;
+            max-width: 540px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .watch-info-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .watch-info-bar h1 {
+            font-size: 30px;
+            color: #ffffff;
+            margin: 0 0 8px;
+        }
+
+        .watch-meta {
+            color: #aeb5d0;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .watch-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .watch-description {
+            margin-top: 12px;
+            color: #c2c8dc;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .resume-banner {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(112, 66, 255, 0.14);
+            border: 1px solid #4c35a8;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+
+        .notice-box {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border: 1px solid #283257;
+            background: #0c1228;
+            border-radius: 10px;
+            color: #aeb5d0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .notice-box.error {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        @media (max-width: 640px) {
+            .watch-info-bar h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="watch-header">
+        <a href="index.html" class="sidebar-logo" style="margin-bottom:0; text-decoration:none; color:white;">
+            <span class="logo-icon">S</span>
+            <span>Stream<span>ora</span></span>
+        </a>
+        <div class="watch-nav">
+            <a id="detailsLink" href="index.html" class="view-all hidden">Movie Details</a>
+            <a href="history.html" class="view-all">Watch History</a>
+            <a href="index.html" class="view-all">← Back to Home</a>
+        </div>
+    </header>
+
+    <main class="watch-main">
+        <div class="video-box" id="videoBox">
+            <div id="youtubePlayerHost"></div>
+            <video id="legacyVideoPlayer" class="hidden" controls playsinline></video>
+            <div id="playerOverlay" class="player-fallback-overlay">
+                <h2 id="overlayTitle">Preparing Player...</h2>
+                <p id="overlayMessage">Loading title information from Streamora...</p>
+                <button id="overlayTrailerBtn" class="watch-btn hidden" type="button" style="margin-top:16px;">
+                    🎬 Watch Official Trailer
+                </button>
+            </div>
+        </div>
+
+        <div id="resumeBanner" class="resume-banner hidden">
+            <span id="resumeText"></span>
+            <button id="restartVideoBtn" class="btn-close-trailer" type="button">↺ Start from Beginning</button>
+        </div>
+
+        <div class="watch-info-bar">
+            <div>
+                <h1 id="movieTitle">Loading...</h1>
+                <p class="watch-meta" id="movieMeta">Streamora Player</p>
+            </div>
+
+            <div class="watch-actions">
+                <button id="watchMyListBtn" class="list-btn hidden" type="button">＋ My List</button>
+                <a id="watchDetailsBtn" class="list-btn hidden" href="index.html" style="text-decoration:none;">ℹ Details</a>
+            </div>
+        </div>
+
+        <p class="watch-description" id="movieDescription"></p>
+
+        <div class="notice-box" id="playerNotice">
+            Loading playback status...
+        </div>
+    </main>
+
+    <script>
+        const API_URL =
+            window.location.origin.startsWith("http") && window.location.port === "5000"
+                ? window.location.origin
+                : "http://localhost:5000";
+
+        const YOUTUBE_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/;
+        const ALLOWED_YT_HOSTS = new Set([
+            "youtube.com",
+            "www.youtube.com",
+            "m.youtube.com",
+            "music.youtube.com",
+            "youtu.be",
+            "youtube-nocookie.com",
+            "www.youtube-nocookie.com"
+        ]);
+
+        function extractYouTubeId(input) {
+            const trimmed = String(input || "").trim();
+            if (!trimmed) return null;
+            if (YOUTUBE_ID_REGEX.test(trimmed)) return trimmed;
+            try {
+                const u = new URL(trimmed);
+                if (!["http:", "https:"].includes(u.protocol)) return null;
+                const host = u.hostname.toLowerCase();
+                if (!ALLOWED_YT_HOSTS.has(host)) return null;
+                let id = null;
+                if (host === "youtu.be") {
+                    id = u.pathname.split("/").filter(Boolean)[0] || null;
+                } else if (u.pathname === "/watch") {
+                    id = u.searchParams.get("v");
+                } else {
+                    const parts = u.pathname.split("/").filter(Boolean);
+                    if (parts.length >= 2 && ["embed", "shorts", "live", "v"].includes(parts[0])) {
+                        id = parts[1];
+                    }
+                }
+                return id && YOUTUBE_ID_REGEX.test(id) ? id : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function formatTime(totalSeconds) {
+            const secs = Math.max(0, Math.floor(totalSeconds || 0));
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+            if (h > 0) {
+                return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+            }
+            return `${m}:${String(s).padStart(2, "0")}`;
+        }
+
+        function getToken() {
+            return localStorage.getItem("streamoraToken") || "";
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const movieIdParam = params.get("id");
+        const titleParam = params.get("title");
+        const forceStartZero = params.get("restart") === "1";
+
+        const titleEl = document.getElementById("movieTitle");
+        const metaEl = document.getElementById("movieMeta");
+        const descEl = document.getElementById("movieDescription");
+        const noticeEl = document.getElementById("playerNotice");
+        const overlayEl = document.getElementById("playerOverlay");
+        const overlayTitleEl = document.getElementById("overlayTitle");
+        const overlayMsgEl = document.getElementById("overlayMessage");
+        const overlayTrailerBtn = document.getElementById("overlayTrailerBtn");
+        const legacyPlayer = document.getElementById("legacyVideoPlayer");
+        const ytHostEl = document.getElementById("youtubePlayerHost");
+        const resumeBanner = document.getElementById("resumeBanner");
+        const resumeText = document.getElementById("resumeText");
+        const restartVideoBtn = document.getElementById("restartVideoBtn");
+        const watchMyListBtn = document.getElementById("watchMyListBtn");
+        const watchDetailsBtn = document.getElementById("watchDetailsBtn");
+        const detailsLink = document.getElementById("detailsLink");
+
+        let currentMovie = null;
+        let ytPlayer = null;
+        let progressInterval = null;
+        let historyRecorded = false;
+        let inMyList = false;
+        let lastSavedAt = 0;
+
+        function showOverlay(title, message, isError = false) {
+            overlayTitleEl.textContent = title;
+            overlayMsgEl.textContent = message;
+            overlayTrailerBtn?.classList.add("hidden");
+            overlayEl.classList.remove("hidden");
+            if (isError) {
+                noticeEl.textContent = message;
+                noticeEl.className = "notice-box error";
+            }
+        }
+
+        function hideOverlay() {
+            overlayEl.classList.add("hidden");
+        }
+
+        async function apiFetch(path, options = {}) {
+            const headers = { ...(options.headers || {}) };
+            const token = getToken();
+            if (token) headers.Authorization = `Bearer ${token}`;
+            if (options.body && !headers["Content-Type"]) {
+                headers["Content-Type"] = "application/json";
+            }
+            const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
+            return data;
+        }
+
+        async function recordWatchHistory() {
+            if (!currentMovie || !getToken() || historyRecorded) return;
+            historyRecorded = true;
+            try {
+                await apiFetch(`/api/history/${currentMovie._id}`, { method: "POST" });
+            } catch (err) {
+                historyRecorded = false;
+                console.warn("Could not record watch history:", err.message);
+            }
+        }
+
+        async function saveProgress({ position, duration, completed = false, keepalive = false } = {}) {
+            if (!currentMovie || !getToken()) return;
+            if (!Number.isFinite(duration) || duration <= 0) return;
+
+            const now = Date.now();
+            if (!keepalive && !completed && now - lastSavedAt < 3000) return;
+            lastSavedAt = now;
+
+            try {
+                await fetch(`${API_URL}/api/progress/${currentMovie._id}`, {
+                    method: "PUT",
+                    keepalive,
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        position: Math.max(0, position || 0),
+                        duration,
+                        completed
+                    })
+                });
+            } catch (err) {
+                if (!keepalive) {
+                    console.warn("Could not save progress:", err.message);
+                }
+            }
+        }
+
+        function readYouTubeTiming() {
+            if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function" || typeof ytPlayer.getDuration !== "function") {
+                return null;
+            }
+            const position = ytPlayer.getCurrentTime();
+            const duration = ytPlayer.getDuration();
+            if (!Number.isFinite(position) || !Number.isFinite(duration) || duration <= 0) {
+                return null;
+            }
+            return { position, duration };
+        }
+
+        function startProgressTimer() {
+            stopProgressTimer();
+            progressInterval = setInterval(() => {
+                const timing = readYouTubeTiming();
+                if (timing) {
+                    saveProgress(timing);
+                }
+            }, 5000);
+        }
+
+        function stopProgressTimer() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+        }
+
+        function loadYouTubeIframeAPI() {
+            return new Promise((resolve, reject) => {
+                if (window.YT && typeof window.YT.Player === "function") {
+                    resolve(window.YT);
+                    return;
+                }
+                const prevCallback = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = () => {
+                    if (typeof prevCallback === "function") prevCallback();
+                    resolve(window.YT);
+                };
+                const existingScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+                if (!existingScript) {
+                    const tag = document.createElement("script");
+                    tag.src = "https://www.youtube.com/iframe_api";
+                    tag.onerror = () => reject(new Error("Could not load YouTube IFrame Player API."));
+                    document.head.appendChild(tag);
+                }
+            });
+        }
+
+        async function initYouTubePlayback(videoId, resumePosition) {
+            try {
+                const YT = await loadYouTubeIframeAPI();
+                const startSeconds = !forceStartZero && resumePosition > 5 ? Math.floor(resumePosition) : 0;
+
+                if (startSeconds > 0) {
+                    resumeText.textContent = `Resuming from saved position (${formatTime(startSeconds)}).`;
+                    resumeBanner.classList.remove("hidden");
+                }
+
+                ytPlayer = new YT.Player("youtubePlayerHost", {
+                    videoId,
+                    playerVars: {
+                        rel: 0,
+                        modestbranding: 1,
+                        playsinline: 1,
+                        start: startSeconds
+                    },
+                    events: {
+                        onReady: () => {
+                            hideOverlay();
+                            noticeEl.className = "notice-box";
+                            noticeEl.textContent = getToken()
+                                ? "YouTube player ready. Progress and Watch History are tracked automatically for your account."
+                                : "YouTube player ready. Sign in to save Continue Watching progress and Watch History.";
+                        },
+                        onStateChange: event => {
+                            if (event.data === YT.PlayerState.PLAYING) {
+                                hideOverlay();
+                                recordWatchHistory();
+                                startProgressTimer();
+                            } else if (event.data === YT.PlayerState.PAUSED) {
+                                stopProgressTimer();
+                                const timing = readYouTubeTiming();
+                                if (timing) saveProgress(timing);
+                            } else if (event.data === YT.PlayerState.ENDED) {
+                                stopProgressTimer();
+                                const timing = readYouTubeTiming();
+                                if (timing) {
+                                    saveProgress({ ...timing, position: timing.duration, completed: true });
+                                }
+                                noticeEl.textContent = "Playback completed!";
+                            }
+                        },
+                        onError: event => {
+                            stopProgressTimer();
+                            const code = event.data;
+                            let msg = "This YouTube video could not be played.";
+                            if (code === 101 || code === 150) {
+                                msg = "Playback blocked by video owner: embedding is disabled for this YouTube video. Please update this title in Admin with an embed-authorized YouTube video.";
+                            } else if (code === 100) {
+                                msg = "This YouTube video was removed or marked private.";
+                            } else if (code === 2) {
+                                msg = "Invalid YouTube video ID configured for this title.";
+                            }
+                            showOverlay("Video Cannot Be Embedded", msg, true);
+                        }
+                    }
+                });
+            } catch (err) {
+                showOverlay(
+                    "YouTube Player Unavailable",
+                    "Could not load the official YouTube embedded player. Check your internet connection.",
+                    true
+                );
+            }
+        }
+
+        function initLegacyMp4Playback(videoUrl, resumePosition) {
+            ytHostEl.classList.add("hidden");
+            legacyPlayer.classList.remove("hidden");
+            legacyPlayer.src = videoUrl;
+            legacyPlayer.load();
+            hideOverlay();
+
+            legacyPlayer.addEventListener("loadedmetadata", () => {
+                if (!forceStartZero && resumePosition > 5 && legacyPlayer.duration > resumePosition) {
+                    legacyPlayer.currentTime = resumePosition;
+                    resumeText.textContent = `Resuming from saved position (${formatTime(resumePosition)}).`;
+                    resumeBanner.classList.remove("hidden");
+                }
+            });
+
+            legacyPlayer.addEventListener("play", () => {
+                recordWatchHistory();
+                stopProgressTimer();
+                progressInterval = setInterval(() => {
+                    if (legacyPlayer.duration > 0) {
+                        saveProgress({ position: legacyPlayer.currentTime, duration: legacyPlayer.duration });
+                    }
+                }, 5000);
+            });
+
+            legacyPlayer.addEventListener("pause", () => {
+                stopProgressTimer();
+                if (legacyPlayer.duration > 0) {
+                    saveProgress({ position: legacyPlayer.currentTime, duration: legacyPlayer.duration });
+                }
+            });
+
+            legacyPlayer.addEventListener("ended", () => {
+                stopProgressTimer();
+                if (legacyPlayer.duration > 0) {
+                    saveProgress({ position: legacyPlayer.duration, duration: legacyPlayer.duration, completed: true });
+                }
+            });
+
+            legacyPlayer.addEventListener("error", () => {
+                showOverlay("Playback Error", "Unable to play this video URL.", true);
+            });
+
+            noticeEl.textContent = "Legacy direct video URL loaded. You can switch this title to a YouTube URL in Admin.";
+        }
+
+        restartVideoBtn?.addEventListener("click", () => {
+            if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+                ytPlayer.seekTo(0, true);
+                ytPlayer.playVideo();
+            } else if (!legacyPlayer.classList.contains("hidden")) {
+                legacyPlayer.currentTime = 0;
+                legacyPlayer.play();
+            }
+            resumeBanner.classList.add("hidden");
+        });
+
+        async function syncMyListButton() {
+            if (!currentMovie || !getToken()) return;
+            try {
+                const data = await apiFetch("/api/my-list");
+                inMyList = (data.movies || []).some(m => m._id === currentMovie._id);
+                watchMyListBtn.textContent = inMyList ? "✓ In My List" : "＋ My List";
+                watchMyListBtn.classList.remove("hidden");
+            } catch {
+                // Ignore if unauthenticated
+            }
+        }
+
+        watchMyListBtn?.addEventListener("click", async () => {
+            if (!currentMovie) return;
+            if (!getToken()) {
+                window.location.href = "login.html";
+                return;
+            }
+            try {
+                if (inMyList) {
+                    await apiFetch(`/api/my-list/${currentMovie._id}`, { method: "DELETE" });
+                    inMyList = false;
+                    watchMyListBtn.textContent = "＋ My List";
+                } else {
+                    await apiFetch(`/api/my-list/${currentMovie._id}`, { method: "POST" });
+                    inMyList = true;
+                    watchMyListBtn.textContent = "✓ In My List";
+                }
+            } catch (err) {
+                noticeEl.textContent = err.message;
+                noticeEl.className = "notice-box error";
+            }
+        });
+
+        function handlePlayerExit() {
+            const ytTiming = readYouTubeTiming();
+            if (ytTiming) {
+                saveProgress({ ...ytTiming, keepalive: true });
+                return;
+            }
+            if (!legacyPlayer.classList.contains("hidden") && legacyPlayer.duration > 0) {
+                saveProgress({
+                    position: legacyPlayer.currentTime,
+                    duration: legacyPlayer.duration,
+                    keepalive: true
+                });
+            }
+        }
+
+        window.addEventListener("pagehide", handlePlayerExit);
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                handlePlayerExit();
+            }
+        });
+
+        async function loadSelectedMovie() {
+            if (!movieIdParam && !titleParam) {
+                titleEl.textContent = "No title selected";
+                metaEl.textContent = "Select a movie or series from Streamora";
+                showOverlay("No Video Selected", "Choose a movie or web series from the homepage to begin watching.", true);
+                return;
+            }
+
+            try {
+                if (movieIdParam) {
+                    const data = await apiFetch(`/api/movies/${encodeURIComponent(movieIdParam)}`);
+                    currentMovie = data.movie;
+                } else {
+                    const data = await apiFetch(`/api/movies/search?title=${encodeURIComponent(titleParam)}`);
+                    currentMovie = (data.movies || []).find(
+                        m => m.title.toLowerCase() === titleParam.trim().toLowerCase()
+                    ) || (data.movies || [])[0] || null;
+                }
+
+                if (!currentMovie) {
+                    titleEl.textContent = titleParam || "Not Found";
+                    metaEl.textContent = "Unavailable";
+                    showOverlay("Title Not Found", "This movie or series was not found or is currently inactive.", true);
+                    return;
+                }
+
+                titleEl.textContent = currentMovie.title;
+                document.title = `Watch ${currentMovie.title} - Streamora`;
+                metaEl.textContent = [
+                    currentMovie.type === "series" ? "Web Series" : "Movie",
+                    currentMovie.year,
+                    currentMovie.genre,
+                    currentMovie.language,
+                    currentMovie.rating ? `⭐ ${currentMovie.rating}/10` : null
+                ].filter(Boolean).join(" • ");
+                descEl.textContent = currentMovie.description || "No description provided.";
+
+                const detailsHref = `movie-details.html?id=${encodeURIComponent(currentMovie._id)}`;
+                watchDetailsBtn.href = detailsHref;
+                watchDetailsBtn.classList.remove("hidden");
+                detailsLink.href = detailsHref;
+                detailsLink.classList.remove("hidden");
+
+                if (getToken()) {
+                    syncMyListButton();
+                } else {
+                    watchMyListBtn.classList.remove("hidden");
+                }
+
+                let savedPosition = 0;
+                if (getToken()) {
+                    try {
+                        const progData = await apiFetch(`/api/progress/${currentMovie._id}`);
+                        if (progData.progress && !progData.progress.completed) {
+                            savedPosition = progData.progress.position || 0;
+                        }
+                    } catch {
+                        // Ignore progress load error
+                    }
+                }
+
+                const ytId = currentMovie.youtubeVideoId || extractYouTubeId(currentMovie.videoUrl);
+                const ytTrailerId = currentMovie.youtubeTrailerId || extractYouTubeId(currentMovie.trailerUrl);
+
+                if (ytId) {
+                    await initYouTubePlayback(ytId, savedPosition);
+                } else if (currentMovie.videoUrl && /^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(currentMovie.videoUrl)) {
+                    initLegacyMp4Playback(currentMovie.videoUrl, savedPosition);
+                } else if (ytTrailerId) {
+                    showOverlay(
+                        "Official Trailer Available",
+                        "No full-length YouTube movie URL is linked for this title yet. You can watch the official YouTube trailer below or link an authorized YouTube video URL in Admin.",
+                        false
+                    );
+                    if (overlayTrailerBtn) {
+                        overlayTrailerBtn.classList.remove("hidden");
+                        overlayTrailerBtn.onclick = async () => {
+                            overlayTrailerBtn.classList.add("hidden");
+                            await initYouTubePlayback(ytTrailerId, 0);
+                            noticeEl.textContent = "Playing Official Trailer on YouTube (separate from full movie stream).";
+                        };
+                    }
+                    noticeEl.textContent = "Full movie URL not set. Click 'Watch Official Trailer' above or open Details.";
+                } else {
+                    showOverlay(
+                        "YouTube Video Unavailable",
+                        "No valid YouTube video URL or video ID is set for this title. Please add one in Admin Movie Management.",
+                        true
+                    );
+                }
+            } catch (error) {
+                titleEl.textContent = "Unable to Load Video";
+                showOverlay("Connection Error", error.message || "Make sure the Streamora backend server is running.", true);
+            }
+        }
+
+        loadSelectedMovie();
+    </script>
+</body>
+
+</html>

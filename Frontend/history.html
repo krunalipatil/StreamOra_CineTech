@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch History - Streamora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="main-area details-shell">
+
+        <header class="topbar">
+            <a href="index.html" class="sidebar-logo" style="margin-bottom:0; text-decoration:none; color:white;">
+                <span class="logo-icon">S</span>
+                <span>Stream<span>ora</span></span>
+            </a>
+
+            <div class="topbar-actions">
+                <a href="my-list.html" class="view-all">My List</a>
+                <a href="index.html" class="view-all">← Back to Home</a>
+            </div>
+        </header>
+
+        <main class="content page-content">
+            <div class="page-title-bar">
+                <div>
+                    <h1>Watch History 🕒</h1>
+                    <p>Recently watched movies and web series</p>
+                </div>
+                <button id="clearHistoryBtn" class="list-btn hidden" type="button">
+                    Clear All History
+                </button>
+            </div>
+
+            <p id="historyMessage" class="section-status"></p>
+            <div id="historyContainer" class="history-list"></div>
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

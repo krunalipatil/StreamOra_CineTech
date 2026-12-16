@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streamora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <span class="logo-icon">S</span>
+            <span>Stream<span>Ora</span></span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#heroSection" class="active" data-nav="home">🏠 <span>Home</span></a>
+            <a href="#catalogSection" data-nav="movies">🎬 <span>Movies</span></a>
+            <a href="#catalogSection" data-nav="series">📺 <span>Web Series</span></a>
+            <a href="my-list.html">🔖 <span>My List</span></a>
+            <a href="#continueWatchingSection" data-nav="continue">▶️ <span>Continue Watching</span></a>
+            <a href="history.html">🕒 <span>Watch History</span></a>
+            <a id="adminNavLink" href="../admin/index.html">⚙️ <span>Manage Movies</span></a>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <p class="sidebar-title">Browse by Genre</p>
+
+        <nav class="genre-nav" id="sidebarGenreNav">
+            <a href="#catalogSection" data-genre="action">⚡ <span>Action</span></a>
+            <a href="#catalogSection" data-genre="adventure">🏔️ <span>Adventure</span></a>
+            <a href="#catalogSection" data-genre="comedy">😊 <span>Comedy</span></a>
+            <a href="#catalogSection" data-genre="drama">🎭 <span>Drama</span></a>
+            <a href="#catalogSection" data-genre="horror">👻 <span>Horror</span></a>
+            <a href="#catalogSection" data-genre="sci-fi">🚀 <span>Sci-Fi</span></a>
+            <a href="#catalogSection" data-genre="romance">❤️ <span>Romance</span></a>
+            <a href="#catalogSection" data-genre="thriller">🔘 <span>Thriller</span></a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+
+            <div class="topbar-search">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Search for movies, series, genres..."
+                    autocomplete="off">
+            </div>
+
+            <div class="topbar-actions">
+                <a href="history.html" class="notification" title="Watch History">🕒</a>
+
+                <div class="profile" id="profileBox">
+                    <div class="profile-avatar">G</div>
+                    <span id="profileName">Guest</span>
+                </div>
+
+                <button id="authActionBtn" class="login-btn topbar-auth-btn" type="button">
+                    Login
+                </button>
+            </div>
+
+        </header>
+
+
+        <main class="content home-content">
+            <!-- HERO / FEATURED SECTION -->
+            <section class="hero" id="heroSection">
+                <div class="hero-backdrop" id="heroBackdrop"></div>
+                <div class="hero-overlay"></div>
+
+                <div class="hero-content">
+                    <span class="trending-badge" id="heroBadge">🔥 Featured</span>
+                    <h1 class="hero-title" id="heroTitle">Loading Streamora...</h1>
+
+                    <div class="hero-meta" id="heroMeta"></div>
+
+                    <p class="hero-description" id="heroDescription">
+                        Connecting to the Streamora catalog...
+                    </p>
+
+                    <div class="hero-buttons">
+                        <button class="watch-btn" id="heroWatchBtn" type="button">
+                            ▶ Watch Now
+                        </button>
+                        <button class="list-btn" id="heroListBtn" type="button">
+                            ＋ My List
+                        </button>
+                        <button class="list-btn" id="heroDetailsBtn" type="button">
+                            ℹ Details
+                        </button>
+                    </div>
+                </div>
+
+                <button class="hero-arrow hero-left" id="heroPrev" type="button" aria-label="Previous featured title">
+                    ‹
+                </button>
+                <button class="hero-arrow hero-right" id="heroNext" type="button" aria-label="Next featured title">
+                    ›
+                </button>
+
+                <div class="hero-indicators" id="heroIndicators"></div>
+            </section>
+
+
+            <!-- SMART FILTERS -->
+            <section class="filters-section" id="filtersSection">
+                <div class="section-header">
+                    <div>
+                        <h2>Smart Filters</h2>
+                        <p>Combine search, genre, language, release year, and rating</p>
+                    </div>
+                </div>
+
+                <div class="filter-box">
+                    <div class="filter-group">
+                        <label for="genre">Genre</label>
+                        <select id="genre">
+                            <option value="">All Genres</option>
+                            <option value="action">Action</option>
+                            <option value="adventure">Adventure</option>
+                            <option value="comedy">Comedy</option>
+                            <option value="crime">Crime</option>
+                            <option value="drama">Drama</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="horror">Horror</option>
+                            <option value="mystery">Mystery</option>
+                            <option value="romance">Romance</option>
+                            <option value="sci-fi">Sci-Fi</option>
+                            <option value="thriller">Thriller</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="language">Language</label>
+                        <select id="language">
+                            <option value="">All Languages</option>
+                            <option value="english">English</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="marathi">Marathi</option>
+                            <option value="tamil">Tamil</option>
+                            <option value="telugu">Telugu</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="year">Release Year</label>
+                        <select id="year">
+                            <option value="">Any Year</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="rating">Minimum Rating</label>
+                        <select id="rating">
+                            <option value="">Any Rating</option>
+                            <option value="6">⭐ 6+</option>
+                            <option value="7">⭐ 7+</option>
+                            <option value="8">⭐ 8+</option>
+                            <option value="9">⭐ 9+</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="apply-filter" id="applyFiltersBtn" type="button">
+                            🔎 Apply
+                        </button>
+                        <button class="reset-filter" id="resetFiltersBtn" type="button">
+                            ↺ Reset
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- MOVIES FOR YOU / FILTERED CATALOG -->
+            <section class="content-section" id="catalogSection">
+                <div class="section-header">
+                    <div>
+                        <h2 id="catalogHeading">Movies For You</h2>
+                        <p id="catalogSubheading">Movies and web series loaded from MongoDB</p>
+                    </div>
+                    <div class="type-tabs">
+                        <button type="button" class="tab-pill active" data-type="">All</button>
+                        <button type="button" class="tab-pill" data-type="movie">Movies</button>
+                        <button type="button" class="tab-pill" data-type="series">Web Series</button>
+                    </div>
+                </div>
+
+                <div id="searchMessage" class="search-message"></div>
+                <div id="backendMovies" class="movie-row"></div>
+                <p id="backendMessage" class="section-status"></p>
+            </section>
+
+
+            <!-- CONTINUE WATCHING -->
+            <section class="content-section" id="continueWatchingSection">
+                <div class="section-header">
+                    <div>
+                        <h2>Continue Watching</h2>
+                        <p>Pick up where you left off</p>
+                    </div>
+                    <a href="history.html" class="view-all">Watch History →</a>
+                </div>
+
+                <div id="continueWatchingRow" class="movie-row"></div>
+                <p id="continueWatchingMessage" class="section-status"></p>
+            </section>
+
+
+            <!-- TRENDING MOVIES -->
+            <section class="content-section" id="trendingMoviesSection">
+                <div class="section-header">
+                    <div>
+                        <h2>Trending Movies</h2>
+                        <p>Popular movies from the Streamora catalog</p>
+                    </div>
+                    <a href="#catalogSection" class="view-all" data-view="movies">View All →</a>
+                </div>
+
+                <div id="trendingMoviesRow" class="movie-row trending-row"></div>
+                <p id="trendingMoviesMessage" class="section-status"></p>
+            </section>
+
+
+            <!-- TRENDING WEB SERIES -->
+            <section class="content-section" id="trendingSeriesSection">
+                <div class="section-header">
+                    <div>
+                        <h2>Trending Web Series</h2>
+                        <p>Popular series you might enjoy</p>
+                    </div>
+                    <a href="#catalogSection" class="view-all" data-view="series">View All →</a>
+                </div>
+
+                <div id="trendingSeriesRow" class="movie-row trending-row"></div>
+                <p id="trendingSeriesMessage" class="section-status"></p>
+            </section>
+
+
+            <!-- MOOD BASED CATEGORIES -->
+            <section class="mood-section" id="moodSection">
+                <div class="section-header">
+                    <div>
+                        <h2>What are you in the mood for?</h2>
+                        <p>Choose a mood to browse matching titles by database mood tags</p>
+                    </div>
+                    <button id="clearMoodBtn" class="view-all hidden" type="button" style="background:none;border:none;cursor:pointer;">
+                        Clear Mood ✕
+                    </button>
+                </div>
+
+                <div class="mood-grid">
+                    <div class="mood-card mood-feel-good" data-mood="feel-good">
+                        <div class="mood-icon">😊</div>
+                        <div>
+                            <h3>Feel Good</h3>
+                            <p>Happy & uplifting</p>
+                        </div>
+                        <span class="mood-arrow">→</span>
+                    </div>
+
+                    <div class="mood-card mood-relaxing" data-mood="relaxing">
+                        <div class="mood-icon">😌</div>
+                        <div>
+                            <h3>Relaxing</h3>
+                            <p>Calm & peaceful</p>
+                        </div>
+                        <span class="mood-arrow">→</span>
+                    </div>
+
+                    <div class="mood-card mood-funny" data-mood="funny">
+                        <div class="mood-icon">🤣</div>
+                        <div>
+                            <h3>Something Funny</h3>
+                            <p>Laugh out loud</p>
+                        </div>
+                        <span class="mood-arrow">→</span>
+                    </div>
+
+                    <div class="mood-card mood-motivational" data-mood="motivational">
+                        <div class="mood-icon">💪</div>
+                        <div>
+                            <h3>Motivational</h3>
+                            <p>Get inspired</p>
+                        </div>
+                        <span class="mood-arrow">→</span>
+                    </div>
+
+                    <div class="mood-card mood-emotional" data-mood="emotional">
+                        <div class="mood-icon">😢</div>
+                        <div>
+                            <h3>Emotional</h3>
+                            <p>Feel every moment</p>
+                        </div>
+                        <span class="mood-arrow">→</span>
+                    </div>
+                </div>
+
+                <p id="moodMessage" class="section-status"></p>
+                <div id="moodResultsContainer" class="movie-row" style="margin-top: 20px;"></div>
+            </section>
+
+        </main>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
