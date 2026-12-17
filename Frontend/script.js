@@ -1,7 +1,7 @@
 const API_URL =
     window.location.origin.startsWith("http") && window.location.port === "5000"
         ? window.location.origin
-        : "http://localhost:5000";
+        : "https://streamora-nczp.onrender.com";
 
 const YOUTUBE_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/;
 const ALLOWED_YT_HOSTS = new Set([
